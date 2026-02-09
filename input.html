@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雲南市公共交通 運行データ入力</title>
+    <link rel="stylesheet" href="input.css">
+</head>
+<body>
+    <!-- ログイン画面 -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="logo">
+                <h1>雲南市公共交通</h1>
+                <h2>運行データ入力システム</h2>
+            </div>
+            <div class="input-group">
+                <label>事業者コード</label>
+                <input type="text" id="operator-id" placeholder="例: 001" autocomplete="username">
+            </div>
+            <div class="input-group">
+                <label>パスワード</label>
+                <input type="password" id="password" placeholder="パスワード" autocomplete="current-password">
+            </div>
+            <button class="btn-primary" onclick="login()">ログイン</button>
+            <p class="hint">※デモ用: ID「001」、パスワード「demo」</p>
+        </div>
+    </div>
+
+    <!-- モード選択画面 -->
+    <div id="mode-screen" class="screen">
+        <div class="header">
+            <h2>運行モード選択</h2>
+            <button class="btn-logout" onclick="logout()">ログアウト</button>
+        </div>
+        <div class="mode-container">
+            <button class="btn-mode" onclick="selectMode('regional')">
+                <span class="mode-icon">🚌</span>
+                <span class="mode-label">地域バス</span>
+            </button>
+            <button class="btn-mode" onclick="selectMode('wide')">
+                <span class="mode-icon">🚍</span>
+                <span class="mode-label">広域バス</span>
+            </button>
+            <button class="btn-mode" onclick="selectMode('demand')">
+                <span class="mode-icon">🚐</span>
+                <span class="mode-label">デマンドバス</span>
+            </button>
+            <button class="btn-mode" onclick="selectMode('dandan')">
+                <span class="mode-icon">🚕</span>
+                <span class="mode-label">だんだんタクシー</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 路線・便選択画面 -->
+    <div id="route-screen" class="screen">
+        <div class="header">
+            <button class="btn-back" onclick="backToMode()">← 戻る</button>
+            <h2 id="route-title">路線選択</h2>
+        </div>
+        <div id="route-container" class="route-container"></div>
+    </div>
+
+    <!-- データ入力画面 -->
+    <div id="input-screen" class="screen">
+        <div class="header">
+            <button class="btn-back" onclick="backToRoute()">← 戻る</button>
+            <h2 id="input-title">データ入力</h2>
+        </div>
+        <div class="input-container">
+            <div class="input-group">
+                <label>運行日</label>
+                <input type="date" id="operation-date">
+            </div>
+            
+            <!-- 固定路線用入力項目 -->
+            <div id="fixed-route-inputs">
+                <div class="input-group">
+                    <label>乗車人数（人）</label>
+                    <input type="number" id="passengers" min="0" placeholder="0">
+                </div>
+                <div class="input-group">
+                    <label>現金収入（円）</label>
+                    <input type="number" id="cash-revenue" min="0" placeholder="0">
+                </div>
+                <div class="input-group">
+                    <label>回数券枚数（枚）</label>
+                    <input type="number" id="ticket-count" min="0" placeholder="0">
+                </div>
+            </div>
+
+            <!-- だんだんタクシー用入力項目 -->
+            <div id="dandan-inputs" style="display:none;">
+                <div class="input-group">
+                    <label>乗車地点</label>
+                    <select id="origin-point"></select>
+                </div>
+                <div class="input-group">
+                    <label>降車地点</label>
+                    <select id="destination-point"></select>
+                </div>
+                <div class="input-group">
+                    <label>乗車人数（人）</label>
+                    <input type="number" id="dandan-passengers" min="0" max="4" placeholder="0">
+                </div>
+                <div class="input-group">
+                    <label>運賃（円）</label>
+                    <input type="number" id="dandan-fare" min="0" placeholder="0">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>備考</label>
+                <textarea id="remarks" rows="3" placeholder="特記事項があれば入力"></textarea>
+            </div>
+
+            <button class="btn-save" onclick="saveData()">
+                <span class="save-icon">💾</span>
+                保存する
+            </button>
+        </div>
+    </div>
+
+    <!-- 完了画面 -->
+    <div id="complete-screen" class="screen">
+        <div class="complete-container">
+            <div class="complete-icon">✅</div>
+            <h2>保存完了</h2>
+            <p id="complete-message"></p>
+            <button class="btn-primary" onclick="backToMode()">モード選択に戻る</button>
+            <button class="btn-secondary" onclick="continueSameRoute()">同じ路線を続けて入力</button>
+        </div>
+    </div>
+
+    <script src="input.js"></script>
+</body>
+</html>
